@@ -123,12 +123,14 @@ dialog input{width:100%; font-size:24px; padding:10px; border-radius:10px; borde
 <!-- 席の一覧 -->
 <section class="screen on" id="home">
   <header class="bar">
-    <div><h1>初みくじわんこ</h1><div class="sub" id="today"></div></div>
+    <div><h1>初みくじわんこ</h1><div class="sub"><span id="today"></span>　<span style="opacity:.7">版 11/29-3</span></div></div>
     <div class="sp"></div>
+    <button class="btn ghost" id="resetMode">お客様交代</button>
     <button class="btn ghost" data-go="stats">集計</button>
     <button class="btn ghost" id="openSettings">設定</button>
   </header>
   <main>
+    <div id="resetBanner" style="display:none; background:#fff3cd; border:2px solid var(--gold); border-radius:12px; padding:12px 16px; margin-bottom:14px; font-size:18px; font-weight:700">お客様交代：0回に戻す席を押してください　<button class="btn" id="resetCancel" style="margin-left:10px">やめる</button></div>
     <div class="seats" id="seats"></div>
     <p class="hint" id="ruleHint"></p>
   </main>
@@ -298,10 +300,21 @@ function renderHome(){
          '<div class="left">次は '+nextAt(s)+'杯</div></button>';
   }
   $('seats').innerHTML = h;
-  $('ruleHint').textContent = S.settings.interval+'杯ごとに引けます。「◯杯に届いた」とお声がけがあったら、その席を押して引きます。お客様が入れかわったら、席の画面の「お客様交代」で0回に戻します。';
+  $('ruleHint').textContent = S.settings.interval+'杯ごとに引けます。「◯杯に届いた」とお声がけがあったら、お客様にその席の番号を押してもらうと、すぐにおみくじが出ます。お客様が入れかわったら、上の「お客様交代」を押してから席を押すと0回に戻ります。';
 }
+var resetting = false;
+function setResetMode(on){ resetting = on; $('resetBanner').style.display = on ? '' : 'none'; }
+$('resetMode').addEventListener('click', function(){ setResetMode(!resetting); });
+$('resetCancel').addEventListener('click', function(){ setResetMode(false); });
 $('seats').addEventListener('click', function(e){
-  var b = e.target.closest('[data-seat]'); if (b) openSeat(Number(b.getAttribute('data-seat')));
+  var b = e.target.closest('[data-seat]'); if (!b) return;
+  var n = Number(b.getAttribute('data-seat'));
+  if (resetting){
+    setResetMode(false);
+    if (!confirm(n+'番の席を0回に戻します。\n（新しいお客様が座った時だけ押してください）\n\nよろしいですか？')) return;
+    S.seats[n] = {cups:0, used:0, since:Date.now()}; save(); renderHome(); return;
+  }
+  cur = n; doDraw();
 });
 
 /* ---- 席の画面 ---- */
@@ -372,7 +385,7 @@ function doDraw(){
     $('rWord').textContent = it.word || '';
     if (it.prize){ $('rPrize').style.display=''; $('rPrize').innerHTML = esc(it.prize) + (it.prizeEn?'<span class="en">'+esc(it.prizeEn)+'</span>':''); }
     else { $('rPrize').style.display='none'; }
-    $('rMeta').textContent = cur+'番の席・'+s.used+'回目・'+hm(Date.now());
+    $('rMeta').textContent = cur+'番の席・'+s.used+'回目・次は'+nextAt(s)+'杯で引けます・'+hm(Date.now());
     $('result').classList.add('on');
     busy = false;
   }, 1800);

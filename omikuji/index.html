@@ -123,7 +123,7 @@ dialog input{width:100%; font-size:24px; padding:10px; border-radius:10px; borde
 <!-- 席の一覧 -->
 <section class="screen on" id="home">
   <header class="bar">
-    <div><h1>初みくじわんこ</h1><div class="sub"><span id="today"></span>　<span style="opacity:.7">版 11/29-3</span></div></div>
+    <div><h1>初みくじわんこ</h1><div class="sub"><span id="today"></span>　<span style="opacity:.7">版 11/29-4</span></div></div>
     <div class="sp"></div>
     <button class="btn ghost" id="resetMode">お客様交代</button>
     <button class="btn ghost" data-go="stats">集計</button>
@@ -237,11 +237,11 @@ var KEY = 'kk_hatsumikuji_v1';
 var SEAT_COUNT = 12;
 
 var DEFAULT_ITEMS = [
-  {key:'daikichi', kanji:'大吉', multi:'Great Luck ・ 大吉 ・ 대길', word:'今年は何杯でもいける年。', prize:'ソフトドリンク1杯', prizeEn:'1 free soft drink', weight:3,  cap:''},
-  {key:'chukichi', kanji:'中吉', multi:'Good Luck ・ 中吉 ・ 중길', word:'おかわりの神様がついています。', prize:'くるくるわんこステッカー', prizeEn:'KURUKURU WANKO sticker', weight:12, cap:''},
-  {key:'shokichi', kanji:'小吉', multi:'Small Luck ・ 小吉 ・ 소길', word:'あと1杯が、幸せを呼びます。', prize:'お好きな薬味を1つ', prizeEn:'1 topping of your choice', weight:25, cap:''},
-  {key:'kichi',    kanji:'吉',   multi:'Luck ・ 吉 ・ 길', word:'よい1年になりますように。', prize:'', prizeEn:'', weight:55, cap:''},
-  {key:'daikyo',   kanji:'大凶', multi:'Great Misfortune ・ 大凶 ・ 대흉', word:'厄はお蕎麦で吹き飛ばしましょう。', prize:'次の1杯が10倍のお蕎麦', prizeEn:'Your next bowl is 10x the size!', weight:5, cap:''}
+  {key:'daikichi', kanji:'大吉', multi:'Great Luck ・ 大吉 ・ 대길', words:["今年は何杯でもいける年。", "運もお蕎麦も、おかわり自由。", "2027年の主役はあなたです。", "願いごとが、くるくる回って届きます。", "今年いちばんの当たり年。", "食べた杯数だけ、福が積み上がります。", "新記録が生まれる予感。", "笑う門には、福とお蕎麦来たる。", "今年は何をやっても、すいすい進みます。", "まわってきた運を、全部つかみましょう。", "最高の1年のスタートです。", "大吉にふさわしい食べっぷりでした。"], prize:'ソフトドリンク1杯', prizeEn:'1 free soft drink', weight:3,  cap:''},
+  {key:'chukichi', kanji:'中吉', multi:'Good Luck ・ 中吉 ・ 중길', words:["おかわりの神様がついています。", "いい流れが、くるくる回ってきています。", "あと少しで、大きな福が届きそう。", "今年は仲間と一緒に運が開けます。", "迷ったら、もう1杯。", "コツコツが実を結ぶ1年です。", "思いがけないうれしいことが待っています。", "食べた分だけ、元気な1年に。", "自分をほめてあげたくなる1年になりそう。", "ちょうどいい幸せが、毎日届きます。", "いい出会いが、レーンの先から流れてきます。"], prize:'くるくるわんこステッカー', prizeEn:'KURUKURU WANKO sticker', weight:12, cap:''},
+  {key:'shokichi', kanji:'小吉', multi:'Small Luck ・ 小吉 ・ 소길', words:["あと1杯が、幸せを呼びます。", "小さな幸せを、毎日見つけられる年。", "ゆっくりでも、着実に前へ。", "のんびり、でも確実に良くなる1年。", "いいことは、少しずつやってきます。", "次の1杯に、福が隠れているかも。", "焦らずいけば、ちゃんと届きます。", "今日の1杯が、明日の元気。", "小さな一歩が、大きな記録に。", "笑顔で食べれば、運もついてきます。"], prize:'お好きな薬味を1つ', prizeEn:'1 topping of your choice', weight:25, cap:''},
+  {key:'kichi',    kanji:'吉',   multi:'Luck ・ 吉 ・ 길', words:["よい1年になりますように。", "いつも通りが、いちばんの幸せ。", "平和でおいしい1年になりそう。", "今年も、くるくるわんこでお待ちしています。", "毎日を、ていねいに楽しんで。", "いい年は、いい食べっぷりから。", "今年も元気に、おいしく食べましょう。", "まっすぐ進めば、道は開けます。", "こつこつ積み重ねる1年に。", "いいことは、もう始まっています。"], prize:'', prizeEn:'', weight:55, cap:''},
+  {key:'daikyo',   kanji:'大凶', multi:'Great Misfortune ・ 大凶 ・ 대흉', words:["厄はお蕎麦で吹き飛ばしましょう。", "運の底を引きました。ここから上がるだけです。", "今年の厄は、この大きな1杯でおしまい。", "笑い話がひとつ増えました。", "逆にレア。大凶はめったに出ません。", "大きな1杯で、運も大きく逆転。", "悪い運は、ここで全部使い切りました。", "今年いちばんの思い出になりそうです。", "この1杯を乗りこえたら、あとは良いことばかり。", "大凶を引いた人ほど、記録が伸びるとか伸びないとか。"], prize:'次の1杯が10倍のお蕎麦', prizeEn:'Your next bowl is 10x the size!', weight:5, cap:''}
 ];
 
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
@@ -259,6 +259,13 @@ function load(){
   if (!Array.isArray(d.settings.items) || d.settings.items.length !== 5) d.settings.items = def.settings.items;
   for (var i=1;i<=SEAT_COUNT;i++) if (!d.seats[i]) d.seats[i] = def.seats[i];
   if (!Array.isArray(d.log)) d.log = [];
+  d.settings.items.forEach(function(it){
+    if (!Array.isArray(it.words) || !it.words.length){
+      var df = DEFAULT_ITEMS.filter(function(x){ return x.key===it.key; })[0];
+      it.words = df ? clone(df.words) : (it.word ? [it.word] : []);
+    }
+    delete it.word;
+  });
   return d;
 }
 var S = load();
@@ -382,7 +389,8 @@ function doDraw(){
     void slip.offsetWidth;
     $('rKanji').textContent = it.kanji;
     $('rMulti').textContent = it.multi || '';
-    $('rWord').textContent = it.word || '';
+    var ws = (it.words||[]).filter(function(w){ return String(w).trim(); });
+    $('rWord').textContent = ws.length ? ws[Math.floor(rand01()*ws.length)] : '';
     if (it.prize){ $('rPrize').style.display=''; $('rPrize').innerHTML = esc(it.prize) + (it.prizeEn?'<span class="en">'+esc(it.prizeEn)+'</span>':''); }
     else { $('rPrize').style.display='none'; }
     $('rMeta').textContent = cur+'番の席・'+s.used+'回目・次は'+nextAt(s)+'杯で引けます・'+hm(Date.now());
@@ -453,7 +461,7 @@ function renderSettings(){
       '<div class="grid2">'+
       '<label class="f">景品（日本語・空欄＝景品なし）<input type="text" data-i="'+i+'" data-f="prize" value="'+esc(it.prize)+'"></label>'+
       '<label class="f">景品（英語）<input type="text" data-i="'+i+'" data-f="prizeEn" value="'+esc(it.prizeEn)+'"></label>'+
-      '<label class="f">ひとこと<input type="text" data-i="'+i+'" data-f="word" value="'+esc(it.word)+'"></label>'+
+      '<label class="f" style="grid-column:1/-1">ひとこと（1行に1つ・引くたびにこの中からランダムで1つ出ます）<textarea data-i="'+i+'" data-f="words" rows="6" style="width:100%; font-size:16px; padding:10px; border-radius:10px; border:2px solid var(--line); margin-top:4px">'+esc((it.words||[]).join('\n'))+'</textarea></label>'+
       '<div class="grid2"><label class="f">重み（出やすさ）<input type="number" min="0" step="1" inputmode="decimal" data-i="'+i+'" data-f="weight" value="'+esc(it.weight)+'"></label>'+
       '<label class="f">1日の上限<input type="number" min="0" step="1" inputmode="numeric" data-i="'+i+'" data-f="cap" value="'+esc(it.cap)+'" placeholder="なし"></label></div>'+
       '</div></div>';
@@ -490,7 +498,7 @@ $('setSave').addEventListener('click', function(){
     it.weight = w; sum += w;
     var c = String(it.cap==null?'':it.cap).replace(/[^\d]/g,'');
     it.cap = c === '' ? '' : Number(c);
-    it.prize = String(it.prize||'').trim(); it.prizeEn = String(it.prizeEn||'').trim(); it.word = String(it.word||'').trim();
+    it.prize = String(it.prize||'').trim(); it.prizeEn = String(it.prizeEn||'').trim(); it.words = (Array.isArray(it.words) ? it.words : String(it.words||'').split('\n')).map(function(w){ return String(w).trim(); }).filter(Boolean);
   }
   if (sum <= 0){ alert('重みが全部0です。'); return; }
   draft.interval = iv; draft.pass = ps;

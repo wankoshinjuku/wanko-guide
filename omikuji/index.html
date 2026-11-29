@@ -93,6 +93,7 @@ main{flex:1; padding:20px; padding-bottom:max(20px,env(safe-area-inset-bottom))}
 .k-chukichi .kanji{color:#c4561a}
 .k-shokichi .kanji{color:#a17a10}
 .k-kichi .kanji{color:#2f6e4f}
+.k-kyo .kanji{color:#4a4a6a}
 .k-daikyo .kanji{color:#222}
 .k-daikyo.slip{background:#efe9e0; border-color:#555}
 
@@ -123,7 +124,7 @@ dialog input{width:100%; font-size:24px; padding:10px; border-radius:10px; borde
 <!-- 席の一覧 -->
 <section class="screen on" id="home">
   <header class="bar">
-    <div><h1>初みくじわんこ</h1><div class="sub"><span id="today"></span>　<span style="opacity:.7">版 11/29-5</span></div></div>
+    <div><h1>初みくじわんこ</h1><div class="sub"><span id="today"></span>　<span style="opacity:.7">版 11/29-6</span></div></div>
     <div class="sp"></div>
     <button class="btn ghost" id="resetMode">お客様交代</button>
     <button class="btn ghost" data-go="stats">集計</button>
@@ -235,13 +236,14 @@ dialog input{width:100%; font-size:24px; padding:10px; border-radius:10px; borde
 'use strict';
 var KEY = 'kk_hatsumikuji_v1';
 var SEAT_COUNT = 12;
-var PRIZE_VER = 2; // 11/29 景品を変更（大吉アイスつかみ取り・中吉プラス5杯・小吉薬味・吉ステッカー・大凶10倍）
+var PRIZE_VER = 3; // 11/29 凶（マイナス5杯）を追加・吉の重みを45に（大吉3・中吉12・小吉25・吉45・凶10・大凶5）
 
 var DEFAULT_ITEMS = [
   {key:'daikichi', kanji:'大吉', multi:'Great Luck ・ 大吉 ・ 대길', words:["今年は何杯でもいける年。", "運もお蕎麦も、おかわり自由。", "2027年の主役はあなたです。", "願いごとが、くるくる回って届きます。", "今年いちばんの当たり年。", "食べた杯数だけ、福が積み上がります。", "新記録が生まれる予感。", "笑う門には、福とお蕎麦来たる。", "今年は何をやっても、すいすい進みます。", "まわってきた運を、全部つかみましょう。", "最高の1年のスタートです。", "大吉にふさわしい食べっぷりでした。"], prize:'アイスつかみ取り', prizeEn:'Ice cream grab!', weight:3,  cap:''},
   {key:'chukichi', kanji:'中吉', multi:'Good Luck ・ 中吉 ・ 중길', words:["おかわりの神様がついています。", "いい流れが、くるくる回ってきています。", "あと少しで、大きな福が届きそう。", "今年は仲間と一緒に運が開けます。", "迷ったら、もう1杯。", "コツコツが実を結ぶ1年です。", "思いがけないうれしいことが待っています。", "食べた分だけ、元気な1年に。", "自分をほめてあげたくなる1年になりそう。", "ちょうどいい幸せが、毎日届きます。", "いい出会いが、レーンの先から流れてきます。"], prize:'プラス5杯', prizeEn:'+5 bowls', weight:12, cap:''},
   {key:'shokichi', kanji:'小吉', multi:'Small Luck ・ 小吉 ・ 소길', words:["あと1杯が、幸せを呼びます。", "小さな幸せを、毎日見つけられる年。", "ゆっくりでも、着実に前へ。", "のんびり、でも確実に良くなる1年。", "いいことは、少しずつやってきます。", "次の1杯に、福が隠れているかも。", "焦らずいけば、ちゃんと届きます。", "今日の1杯が、明日の元気。", "小さな一歩が、大きな記録に。", "笑顔で食べれば、運もついてきます。"], prize:'お好きな薬味を1つ', prizeEn:'1 topping of your choice', weight:25, cap:''},
-  {key:'kichi',    kanji:'吉',   multi:'Luck ・ 吉 ・ 길', words:["よい1年になりますように。", "いつも通りが、いちばんの幸せ。", "平和でおいしい1年になりそう。", "今年も、くるくるわんこでお待ちしています。", "毎日を、ていねいに楽しんで。", "いい年は、いい食べっぷりから。", "今年も元気に、おいしく食べましょう。", "まっすぐ進めば、道は開けます。", "こつこつ積み重ねる1年に。", "いいことは、もう始まっています。"], prize:'ステッカープレゼント', prizeEn:'Free sticker', weight:55, cap:''},
+  {key:'kichi',    kanji:'吉',   multi:'Luck ・ 吉 ・ 길', words:["よい1年になりますように。", "いつも通りが、いちばんの幸せ。", "平和でおいしい1年になりそう。", "今年も、くるくるわんこでお待ちしています。", "毎日を、ていねいに楽しんで。", "いい年は、いい食べっぷりから。", "今年も元気に、おいしく食べましょう。", "まっすぐ進めば、道は開けます。", "こつこつ積み重ねる1年に。", "いいことは、もう始まっています。"], prize:'ステッカープレゼント', prizeEn:'Free sticker', weight:45, cap:''},
+  {key:'kyo',      kanji:'凶',   multi:'Bad Luck ・ 凶 ・ 흉', words:["今年はちょっと控えめに、でも楽しく。", "5杯分の運を、来年に貯金しました。", "ここからが本当の勝負です。", "焦らず、1杯ずつ取り戻しましょう。", "今日の分は、次の来店でお返しします。", "引いた運は、笑って流しましょう。", "レーンの流れが、もうすぐ変わります。", "少し休んで、また元気に。", "凶のあとには、吉が待っています。", "マイナスからのスタートも、きっと楽しい1年に。"], prize:'マイナス5杯', prizeEn:'-5 bowls', weight:10, cap:''},
   {key:'daikyo',   kanji:'大凶', multi:'Great Misfortune ・ 大凶 ・ 대흉', words:["厄はお蕎麦で吹き飛ばしましょう。", "運の底を引きました。ここから上がるだけです。", "今年の厄は、この大きな1杯でおしまい。", "笑い話がひとつ増えました。", "逆にレア。大凶はめったに出ません。", "大きな1杯で、運も大きく逆転。", "悪い運は、ここで全部使い切りました。", "今年いちばんの思い出になりそうです。", "この1杯を乗りこえたら、あとは良いことばかり。", "大凶を引いた人ほど、記録が伸びるとか伸びないとか。"], prize:'10倍のお蕎麦を1杯食べる', prizeEn:'Eat one 10x-size bowl!', weight:5, cap:''}
 ];
 
@@ -257,14 +259,19 @@ function load(){
   var def = defaults();
   if (!(d.settings.interval >= 1)) d.settings.interval = 30;
   if (!d.settings.pass) d.settings.pass = '0101';
-  if (!Array.isArray(d.settings.items) || d.settings.items.length !== 5) d.settings.items = def.settings.items;
+  if (!Array.isArray(d.settings.items) || !d.settings.items.length) d.settings.items = def.settings.items;
+  // 初期の並び（大吉〜大凶）にそろえ、足りない結果（例：あとから足した凶）は初期値で足す
+  d.settings.items = DEFAULT_ITEMS.map(function(df){
+    var found = d.settings.items.filter(function(x){ return x.key===df.key; })[0];
+    return found || clone(df);
+  });
   for (var i=1;i<=SEAT_COUNT;i++) if (!d.seats[i]) d.seats[i] = def.seats[i];
   if (!Array.isArray(d.log)) d.log = [];
   // 景品の初期値が変わった時（PRIZE_VER）は、景品だけ新しい初期値に入れ替える
   if (d.settings.prizeVer !== PRIZE_VER){
     d.settings.items.forEach(function(it){
       var df = DEFAULT_ITEMS.filter(function(x){ return x.key===it.key; })[0];
-      if (df){ it.prize = df.prize; it.prizeEn = df.prizeEn; }
+      if (df){ it.prize = df.prize; it.prizeEn = df.prizeEn; it.weight = df.weight; }
     });
     d.settings.prizeVer = PRIZE_VER;
   }

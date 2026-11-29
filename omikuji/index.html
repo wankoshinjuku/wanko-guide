@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="初みくじ">
+<meta name="theme-color" content="#7a1416">
+<title>初みくじわんこ｜くるくるわんこ</title>
+<style>
+:root{
+  --red:#9e1b1e; --red-d:#6e0f12; --gold:#d8a640; --gold-l:#f3dc9a; --paper:#fbf6ea;
+  --ink:#2a1a12; --muted:#7a6a5a; --line:#e6d9bf; --ok:#2f7d4f;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent; touch-action:manipulation; user-select:none; -webkit-user-select:none}
+html,body{margin:0; height:100%; background:var(--paper); color:var(--ink);
+  font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif}
+input,textarea{user-select:text; -webkit-user-select:text}
+button{font:inherit; color:inherit; border:0; cursor:pointer}
+.screen{display:none; min-height:100%; flex-direction:column}
+.screen.on{display:flex}
+header.bar{display:flex; align-items:center; gap:12px; padding:14px 20px; padding-top:max(14px,env(safe-area-inset-top));
+  background:var(--red); color:#fff; border-bottom:4px solid var(--gold)}
+header.bar h1{margin:0; font-size:24px; letter-spacing:.06em; font-weight:800}
+header.bar .sub{font-size:14px; opacity:.85}
+header.bar .sp{flex:1}
+.btn{padding:12px 18px; border-radius:12px; font-weight:700; font-size:17px; background:#fff; border:2px solid var(--line)}
+.btn.gold{background:var(--gold); border-color:var(--gold); color:#3a2405}
+.btn.red{background:var(--red); border-color:var(--red); color:#fff}
+.btn.ghost{background:transparent; color:#fff; border-color:rgba(255,255,255,.5)}
+.btn:disabled{opacity:.35}
+main{flex:1; padding:20px; padding-bottom:max(20px,env(safe-area-inset-bottom))}
+
+/* 席の一覧 */
+.seats{display:grid; grid-template-columns:repeat(4,1fr); gap:14px}
+@media (max-width:700px){.seats{grid-template-columns:repeat(3,1fr)}}
+.seat{background:#fff; border:2px solid var(--line); border-radius:16px; padding:14px 10px; text-align:center; min-height:130px;
+  display:flex; flex-direction:column; justify-content:center; gap:6px}
+.seat .no{font-size:40px; font-weight:800; color:var(--red); line-height:1}
+.seat .no small{font-size:16px; color:var(--muted); font-weight:700}
+.seat .cups{font-size:16px; color:var(--muted)}
+.seat .left{font-size:15px; font-weight:800; color:var(--ok)}
+.seat.has{border-color:var(--gold); box-shadow:0 0 0 3px var(--gold-l) inset}
+.hint{color:var(--muted); font-size:14px; margin:16px 2px 0}
+
+/* 席の画面 */
+.seatview{display:grid; grid-template-columns:1fr 1fr; gap:20px}
+@media (max-width:700px){.seatview{grid-template-columns:1fr}}
+.panel{background:#fff; border:2px solid var(--line); border-radius:18px; padding:18px}
+.panel h2{margin:0 0 10px; font-size:18px; color:var(--muted); font-weight:700}
+.big{font-size:64px; font-weight:800; line-height:1.1; text-align:right; min-height:72px; font-variant-numeric:tabular-nums}
+.big small{font-size:22px; color:var(--muted)}
+.pad{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px}
+.pad button{font-size:28px; font-weight:700; padding:16px 0; border-radius:12px; background:var(--paper); border:2px solid var(--line)}
+.pad button:active{background:var(--gold-l)}
+.stat{display:flex; justify-content:space-between; align-items:baseline; padding:10px 0; border-bottom:1px dashed var(--line); font-size:18px}
+.stat b{font-size:26px}
+.drawbtn{width:100%; margin-top:16px; padding:26px 0; font-size:30px; border-radius:18px; letter-spacing:.1em}
+.small{font-size:14px; color:var(--muted)}
+.row{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px}
+
+/* 引く画面 */
+#draw{background:radial-gradient(circle at 50% 40%, #b8272b 0%, var(--red-d) 70%); color:#fff; align-items:center; justify-content:center; text-align:center}
+.box{width:220px; height:300px; margin:0 auto; position:relative}
+.box .body{position:absolute; inset:40px 30px 0; background:linear-gradient(90deg,#8a5a1c,#c9913a,#8a5a1c); border-radius:10px;
+  border:4px solid var(--gold-l); display:flex; align-items:center; justify-content:center; writing-mode:vertical-rl;
+  font-size:40px; font-weight:800; color:#fff8e6; letter-spacing:.15em; text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.box .top{position:absolute; left:20px; right:20px; top:20px; height:30px; background:var(--gold); border-radius:8px}
+.box .stick{position:absolute; left:50%; top:0; width:14px; height:70px; margin-left:-7px; background:#f3e3c0; border-radius:4px; opacity:0}
+.shake .box{animation:shake .18s ease-in-out infinite}
+.shake .stick{animation:stick 1.6s ease-out forwards}
+@keyframes shake{0%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}100%{transform:rotate(-8deg)}}
+@keyframes stick{0%,70%{opacity:0; transform:translateY(40px)}100%{opacity:1; transform:translateY(-30px)}}
+.drawing-msg{margin-top:30px; font-size:22px; opacity:.9}
+
+.result{display:none; flex-direction:column; align-items:center; gap:10px; padding:20px}
+.result.on{display:flex}
+.result .slip{background:var(--paper); color:var(--ink); border-radius:16px; padding:26px 40px 30px; min-width:min(560px,90vw);
+  border:6px double var(--gold); box-shadow:0 20px 60px rgba(0,0,0,.35); animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{0%{transform:scale(.6); opacity:0}100%{transform:scale(1); opacity:1}}
+.slip .brand{font-size:15px; color:var(--muted); letter-spacing:.2em}
+.slip .kanji{font-size:120px; font-weight:900; line-height:1.1; margin:6px 0 2px; font-family:"Hiragino Mincho ProN","Yu Mincho",serif}
+.slip .multi{font-size:17px; color:var(--muted)}
+.slip .word{font-size:22px; margin:14px 0 6px; font-weight:700}
+.slip .prize{margin-top:14px; padding:14px 18px; border-radius:12px; background:#fff; border:2px solid var(--line); font-size:24px; font-weight:800}
+.slip .prize .en{display:block; font-size:16px; color:var(--muted); font-weight:600; margin-top:4px}
+.slip .meta{margin-top:12px; font-size:14px; color:var(--muted)}
+.result .row{justify-content:center}
+.result .btn{color:var(--ink)}
+.k-daikichi .kanji{color:#c0181c}
+.k-chukichi .kanji{color:#c4561a}
+.k-shokichi .kanji{color:#a17a10}
+.k-kichi .kanji{color:#2f6e4f}
+.k-daikyo .kanji{color:#222}
+.k-daikyo.slip{background:#efe9e0; border-color:#555}
+
+/* 集計・設定 */
+table{width:100%; border-collapse:collapse; font-size:16px}
+th,td{padding:10px 8px; border-bottom:1px solid var(--line); text-align:left; vertical-align:middle}
+th{color:var(--muted); font-weight:700; font-size:14px}
+td.num{text-align:right; font-variant-numeric:tabular-nums}
+.set input[type=text], .set input[type=number]{width:100%; font-size:17px; padding:10px; border-radius:10px; border:2px solid var(--line); background:#fff}
+.set input[type=number]{max-width:110px}
+.itemcard{background:#fff; border:2px solid var(--line); border-radius:16px; padding:14px; margin-bottom:14px}
+.itemcard h3{margin:0 0 10px; font-size:22px}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+@media (max-width:700px){.grid2{grid-template-columns:1fr}}
+label.f{display:block; font-size:14px; color:var(--muted); font-weight:700}
+label.f input{margin-top:4px}
+.pct{font-size:20px; font-weight:800; color:var(--red)}
+.warn{color:#b3261e; font-weight:700}
+dialog{border:0; border-radius:18px; padding:22px; max-width:420px; width:90vw; box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h3{margin:0 0 10px}
+dialog p{margin:0 0 14px; line-height:1.6}
+dialog input{width:100%; font-size:24px; padding:10px; border-radius:10px; border:2px solid var(--line); text-align:center; letter-spacing:.3em}
+</style>
+</head>
+<body>
+
+<!-- 席の一覧 -->
+<section class="screen on" id="home">
+  <header class="bar">
+    <div><h1>初みくじわんこ</h1><div class="sub" id="today"></div></div>
+    <div class="sp"></div>
+    <button class="btn ghost" data-go="stats">集計</button>
+    <button class="btn ghost" id="openSettings">設定</button>
+  </header>
+  <main>
+    <div class="seats" id="seats"></div>
+    <p class="hint" id="ruleHint"></p>
+  </main>
+</section>
+
+<!-- 席の画面 -->
+<section class="screen" id="seat">
+  <header class="bar">
+    <button class="btn ghost" data-go="home">← 席の一覧</button>
+    <h1 id="seatTitle">1番</h1>
+    <div class="sp"></div>
+    <button class="btn ghost" id="resetSeat">お客様交代（0に戻す）</button>
+  </header>
+  <main>
+    <div class="seatview">
+      <div class="panel">
+        <h2>今の杯数を入れる</h2>
+        <div class="big"><span id="padVal">0</span><small> 杯</small></div>
+        <div class="pad" id="pad"></div>
+        <button class="btn gold" style="width:100%; margin-top:12px; font-size:20px; padding:16px" id="saveCups">この杯数にする</button>
+      </div>
+      <div class="panel">
+        <h2>この席のおみくじ</h2>
+        <div class="stat"><span>記録した杯数</span><b id="sCups">0杯</b></div>
+        <div class="stat"><span>引ける回数（合計）</span><b id="sEarned">0回</b></div>
+        <div class="stat"><span>もう引いた回数</span><b id="sUsed">0回</b></div>
+        <div class="stat" style="border:0"><span>あと引ける回数</span><b id="sLeft" style="color:var(--ok)">0回</b></div>
+        <button class="btn red drawbtn" id="drawBtn">おみくじを引く</button>
+        <p class="small" id="nextHint"></p>
+        <div id="seatHistory" class="small"></div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<!-- 引く -->
+<section class="screen" id="draw">
+  <div id="drawing">
+    <div class="box"><div class="stick"></div><div class="top"></div><div class="body">御神籤</div></div>
+    <div class="drawing-msg">おみくじを振っています…</div>
+  </div>
+  <div class="result" id="result">
+    <div class="slip" id="slip">
+      <div class="brand">くるくるわんこ　初みくじわんこ</div>
+      <div class="kanji" id="rKanji">大吉</div>
+      <div class="multi" id="rMulti"></div>
+      <div class="word" id="rWord"></div>
+      <div class="prize" id="rPrize"></div>
+      <div class="meta" id="rMeta"></div>
+    </div>
+    <div class="row">
+      <button class="btn gold" id="againBtn" style="font-size:20px; padding:16px 26px">もう1回引く</button>
+      <button class="btn" id="backSeatBtn" style="font-size:20px; padding:16px 26px">席にもどる</button>
+    </div>
+  </div>
+</section>
+
+<!-- 集計 -->
+<section class="screen" id="stats">
+  <header class="bar">
+    <button class="btn ghost" data-go="home">← 席の一覧</button>
+    <h1>集計</h1>
+    <div class="sp"></div>
+    <button class="btn ghost" id="csvBtn">記録を保存（CSV）</button>
+  </header>
+  <main>
+    <div class="panel">
+      <h2>日にち</h2>
+      <div class="row" id="dayTabs" style="margin-top:0"></div>
+      <table style="margin-top:14px">
+        <thead><tr><th>結果</th><th>景品</th><th class="num">出た数</th><th class="num">1日の上限</th></tr></thead>
+        <tbody id="statBody"></tbody>
+      </table>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <h2>最近の記録（新しい順・最大50件）</h2>
+      <table><thead><tr><th>時刻</th><th>席</th><th class="num">杯数</th><th>結果</th></tr></thead><tbody id="logBody"></tbody></table>
+    </div>
+  </main>
+</section>
+
+<!-- 設定 -->
+<section class="screen set" id="settings">
+  <header class="bar">
+    <button class="btn ghost" id="setBack">← 戻る（保存しない）</button>
+    <h1>設定</h1>
+    <div class="sp"></div>
+    <button class="btn gold" id="setSave">保存する</button>
+  </header>
+  <main>
+    <div class="panel" style="margin-bottom:14px">
+      <div class="grid2">
+        <label class="f">何杯ごとに1回引けるか<input type="number" id="cfInterval" min="1" step="1" inputmode="numeric"></label>
+        <label class="f">設定画面の番号（4けた）<input type="text" id="cfPass" maxlength="8" inputmode="numeric"></label>
+      </div>
+      <p class="small">出やすさは「重み」の割合で決まります（合計が100でなくてもかまいません）。1日の上限を入れると、その日はその数まで出たら出なくなります（空欄＝上限なし）。</p>
+      <p>合計の重み：<b id="wSum"></b>　<span id="wWarn" class="warn"></span></p>
+    </div>
+    <div id="itemsEdit"></div>
+    <div class="panel">
+      <h2>記録を消す</h2>
+      <p class="small">席の状態と、おみくじの記録を全部消します。設定（中身・出やすさ）は残ります。練習のあと、本番の前に使ってください。</p>
+      <button class="btn red" id="wipeBtn">記録を全部消す</button>
+    </div>
+  </main>
+</section>
+
+<dialog id="dlg"><h3 id="dlgT"></h3><p id="dlgP"></p><input id="dlgIn" type="password" inputmode="numeric" autocomplete="off">
+  <div class="row" style="justify-content:flex-end"><button class="btn" id="dlgNo">やめる</button><button class="btn red" id="dlgYes">OK</button></div></dialog>
+
+<script>
+(function(){
+'use strict';
+var KEY = 'kk_hatsumikuji_v1';
+var SEAT_COUNT = 12;
+
+var DEFAULT_ITEMS = [
+  {key:'daikichi', kanji:'大吉', multi:'Great Luck ・ 大吉 ・ 대길', word:'今年は何杯でもいける年。', prize:'ソフトドリンク1杯', prizeEn:'1 free soft drink', weight:3,  cap:''},
+  {key:'chukichi', kanji:'中吉', multi:'Good Luck ・ 中吉 ・ 중길', word:'おかわりの神様がついています。', prize:'くるくるわんこステッカー', prizeEn:'KURUKURU WANKO sticker', weight:12, cap:''},
+  {key:'shokichi', kanji:'小吉', multi:'Small Luck ・ 小吉 ・ 소길', word:'あと1杯が、幸せを呼びます。', prize:'お好きな薬味を1つ', prizeEn:'1 topping of your choice', weight:25, cap:''},
+  {key:'kichi',    kanji:'吉',   multi:'Luck ・ 吉 ・ 길', word:'よい1年になりますように。', prize:'', prizeEn:'', weight:55, cap:''},
+  {key:'daikyo',   kanji:'大凶', multi:'Great Misfortune ・ 大凶 ・ 대흉', word:'厄はお蕎麦で吹き飛ばしましょう。', prize:'次の1杯が10倍のお蕎麦', prizeEn:'Your next bowl is 10x the size!', weight:5, cap:''}
+];
+
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function defaults(){
+  var seats = {}; for (var i=1;i<=SEAT_COUNT;i++) seats[i] = {cups:0, used:0, since:Date.now()};
+  return {settings:{interval:30, pass:'0101', items:clone(DEFAULT_ITEMS)}, seats:seats, log:[]};
+}
+function load(){
+  var d; try{ d = JSON.parse(localStorage.getItem(KEY)); }catch(e){ d = null; }
+  if (!d || !d.settings || !d.seats) d = defaults();
+  // 欠けた項目を補う
+  var def = defaults();
+  if (!(d.settings.interval >= 1)) d.settings.interval = 30;
+  if (!d.settings.pass) d.settings.pass = '0101';
+  if (!Array.isArray(d.settings.items) || d.settings.items.length !== 5) d.settings.items = def.settings.items;
+  for (var i=1;i<=SEAT_COUNT;i++) if (!d.seats[i]) d.seats[i] = def.seats[i];
+  if (!Array.isArray(d.log)) d.log = [];
+  return d;
+}
+var S = load();
+function save(){
+  if (S.log.length > 20000) S.log = S.log.slice(-20000);
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ alert('保存できませんでした。iPadの「プライベートブラウズ」になっていないか確かめてください。'); }
+}
+
+function pad2(n){ return (n<10?'0':'')+n; }
+function dayKey(t){ var d=new Date(t); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function dayLabel(k){ var p=k.split('-'); return Number(p[1])+'/'+Number(p[2]); }
+function hm(t){ var d=new Date(t); return pad2(d.getHours())+':'+pad2(d.getMinutes()); }
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function itemByKey(k){ for (var i=0;i<S.settings.items.length;i++) if (S.settings.items[i].key===k) return S.settings.items[i]; return null; }
+
+function earned(seat){ return Math.floor((seat.cups||0) / S.settings.interval); }
+function left(seat){ return Math.max(0, earned(seat) - (seat.used||0)); }
+
+function show(id){
+  var list = document.querySelectorAll('.screen');
+  for (var i=0;i<list.length;i++) list[i].classList.toggle('on', list[i].id===id);
+  window.scrollTo(0,0);
+  if (id==='home') renderHome();
+  if (id==='stats') renderStats();
+}
+document.addEventListener('click', function(e){
+  var b = e.target.closest('[data-go]'); if (b) show(b.getAttribute('data-go'));
+});
+
+/* ---- 席の一覧 ---- */
+function renderHome(){
+  var now = new Date();
+  $('today').textContent = (now.getMonth()+1)+'月'+now.getDate()+'日';
+  var h = '';
+  for (var i=1;i<=SEAT_COUNT;i++){
+    var s = S.seats[i], l = left(s);
+    h += '<button class="seat'+(l>0?' has':'')+'" data-seat="'+i+'"><div class="no">'+i+'<small> 番</small></div>'+
+         '<div class="cups">'+(s.cups||0)+'杯・'+(s.used||0)+'回引いた</div>'+
+         '<div class="left">'+(l>0?'あと'+l+'回引けます':'&nbsp;')+'</div></button>';
+  }
+  $('seats').innerHTML = h;
+  $('ruleHint').textContent = S.settings.interval+'杯ごとに1回引けます。席を押して、今の杯数を入れてください。お客様が入れかわったら、席の画面の「お客様交代」で0に戻します。';
+}
+$('seats').addEventListener('click', function(e){
+  var b = e.target.closest('[data-seat]'); if (b) openSeat(Number(b.getAttribute('data-seat')));
+});
+
+/* ---- 席の画面 ---- */
+var cur = 1, padStr = '';
+function openSeat(n){ cur = n; padStr = ''; renderSeat(); show('seat'); }
+function renderSeat(){
+  var s = S.seats[cur];
+  $('seatTitle').textContent = cur+'番の席';
+  $('padVal').textContent = padStr === '' ? (s.cups||0) : padStr;
+  $('padVal').style.color = padStr === '' ? 'var(--muted)' : 'var(--ink)';
+  $('sCups').textContent = (s.cups||0)+'杯';
+  $('sEarned').textContent = earned(s)+'回';
+  $('sUsed').textContent = (s.used||0)+'回';
+  var l = left(s);
+  $('sLeft').textContent = l+'回';
+  $('drawBtn').disabled = l <= 0;
+  var nextAt = (earned(s)+1) * S.settings.interval;
+  $('nextHint').textContent = '次に引けるのは '+nextAt+'杯 から（'+S.settings.interval+'杯ごと）';
+  var mine = S.log.filter(function(r){ return r.seat===cur && r.t >= s.since; });
+  $('seatHistory').innerHTML = mine.length ? 'この方の結果：'+mine.map(function(r){ var it=itemByKey(r.key); return esc(r.kanji || (it&&it.kanji)); }).join('・') : '';
+}
+(function buildPad(){
+  var keys = ['1','2','3','4','5','6','7','8','9','消す','0','⌫'], h='';
+  keys.forEach(function(k){ h += '<button data-k="'+k+'">'+k+'</button>'; });
+  $('pad').innerHTML = h;
+})();
+$('pad').addEventListener('click', function(e){
+  var b = e.target.closest('[data-k]'); if (!b) return;
+  var k = b.getAttribute('data-k');
+  if (k==='消す') padStr = '';
+  else if (k==='⌫') padStr = padStr.slice(0,-1);
+  else if (padStr.length < 4) padStr = (padStr==='0'?'':padStr) + k;
+  renderSeat();
+});
+$('saveCups').addEventListener('click', function(){
+  if (padStr === '') return;
+  var v = parseInt(padStr,10); if (isNaN(v) || v < 0) return;
+  var s = S.seats[cur];
+  if (v < (s.used||0) * S.settings.interval){
+    var ok = confirm('この席はもう '+s.used+'回 引いています（'+(s.used*S.settings.interval)+'杯分）。\n'+v+'杯にしても、引いた回数は減りません。よろしいですか？');
+    if (!ok) return;
+  }
+  s.cups = v; padStr=''; save(); renderSeat();
+});
+$('resetSeat').addEventListener('click', function(){
+  var s = S.seats[cur];
+  if (!confirm(cur+'番の席を0杯・0回に戻します。\n（新しいお客様が座った時に押してください）\n\nよろしいですか？')) return;
+  S.seats[cur] = {cups:0, used:0, since:Date.now()}; padStr=''; save(); renderSeat();
+});
+
+/* ---- 抽選 ---- */
+function rand01(){
+  if (window.crypto && crypto.getRandomValues){ var a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]/4294967296; }
+  return Math.random();
+}
+function countToday(key){
+  var k = dayKey(Date.now()), n=0;
+  for (var i=0;i<S.log.length;i++){ var r=S.log[i]; if (r.key===key && dayKey(r.t)===k) n++; }
+  return n;
+}
+function pick(){
+  var pool = S.settings.items.filter(function(it){
+    var w = Number(it.weight)||0; if (w<=0) return false;
+    if (it.cap !== '' && it.cap != null && !isNaN(Number(it.cap)) && countToday(it.key) >= Number(it.cap)) return false;
+    return true;
+  });
+  if (!pool.length){ // 全部が上限なら「吉」
+    return itemByKey('kichi') || S.settings.items[3];
+  }
+  var sum = pool.reduce(function(a,it){ return a + Number(it.weight); }, 0);
+  var x = rand01() * sum;
+  for (var i=0;i<pool.length;i++){ x -= Number(pool[i].weight); if (x < 0) return pool[i]; }
+  return pool[pool.length-1];
+}
+var busy = false;
+function doDraw(){
+  var s = S.seats[cur];
+  if (busy || left(s) <= 0) return;
+  busy = true;
+  var it = pick();
+  s.used = (s.used||0) + 1;
+  S.log.push({t:Date.now(), seat:cur, cups:s.cups||0, key:it.key, kanji:it.kanji, prize:it.prize||''});
+  save(); // 先に保存（途中で閉じても回数は戻らない）
+
+  $('result').classList.remove('on');
+  $('drawing').style.display = '';
+  show('draw');
+  var d = $('draw'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake');
+  setTimeout(function(){
+    d.classList.remove('shake');
+    $('drawing').style.display = 'none';
+    var slip = $('slip');
+    slip.className = 'slip k-'+it.key;
+    void slip.offsetWidth;
+    $('rKanji').textContent = it.kanji;
+    $('rMulti').textContent = it.multi || '';
+    $('rWord').textContent = it.word || '';
+    if (it.prize){ $('rPrize').style.display=''; $('rPrize').innerHTML = esc(it.prize) + (it.prizeEn?'<span class="en">'+esc(it.prizeEn)+'</span>':''); }
+    else { $('rPrize').style.display='none'; }
+    var l = left(s);
+    $('rMeta').textContent = cur+'番の席・'+(s.cups||0)+'杯・'+hm(Date.now());
+    $('againBtn').style.display = l>0 ? '' : 'none';
+    $('againBtn').textContent = 'もう1回引く（あと'+l+'回）';
+    $('result').classList.add('on');
+    busy = false;
+  }, 1800);
+}
+$('drawBtn').addEventListener('click', doDraw);
+$('againBtn').addEventListener('click', doDraw);
+$('backSeatBtn').addEventListener('click', function(){ renderSeat(); show('seat'); });
+
+/* ---- 集計 ---- */
+var statDay = null;
+function renderStats(){
+  var days = {}; S.log.forEach(function(r){ days[dayKey(r.t)] = 1; });
+  var today = dayKey(Date.now()); days[today] = 1;
+  var list = Object.keys(days).sort();
+  if (!statDay || !days[statDay]) statDay = today;
+  $('dayTabs').innerHTML = list.map(function(k){
+    return '<button class="btn'+(k===statDay?' gold':'')+'" data-day="'+k+'">'+dayLabel(k)+(k===today?'（今日）':'')+'</button>';
+  }).join('');
+  var rows = S.log.filter(function(r){ return dayKey(r.t)===statDay; });
+  var total = rows.length;
+  $('statBody').innerHTML = S.settings.items.map(function(it){
+    var n = rows.filter(function(r){ return r.key===it.key; }).length;
+    var capTxt = (it.cap===''||it.cap==null) ? 'なし' : it.cap;
+    var full = (it.cap!==''&&it.cap!=null && n>=Number(it.cap)) ? ' <span class="warn">上限</span>' : '';
+    return '<tr><td><b>'+esc(it.kanji)+'</b></td><td>'+(esc(it.prize)||'<span class="small">（なし）</span>')+'</td><td class="num">'+n+full+'</td><td class="num">'+capTxt+'</td></tr>';
+  }).join('') + '<tr><td colspan="2"><b>合計</b></td><td class="num"><b>'+total+'</b></td><td></td></tr>';
+  var recent = S.log.slice(-50).reverse();
+  $('logBody').innerHTML = recent.length ? recent.map(function(r){
+    return '<tr><td>'+dayLabel(dayKey(r.t))+' '+hm(r.t)+'</td><td>'+r.seat+'番</td><td class="num">'+r.cups+'</td><td>'+esc(r.kanji)+(r.prize?'　<span class="small">'+esc(r.prize)+'</span>':'')+'</td></tr>';
+  }).join('') : '<tr><td colspan="4" class="small">まだ記録はありません</td></tr>';
+}
+$('dayTabs').addEventListener('click', function(e){
+  var b = e.target.closest('[data-day]'); if (b){ statDay = b.getAttribute('data-day'); renderStats(); }
+});
+$('csvBtn').addEventListener('click', function(){
+  var lines = ['日付,時刻,席,杯数,結果,景品'];
+  S.log.forEach(function(r){
+    lines.push([dayKey(r.t), hm(r.t), r.seat, r.cups, r.kanji, '"'+String(r.prize||'').replace(/"/g,'""')+'"'].join(','));
+  });
+  var blob = new Blob(['﻿'+lines.join('\n')], {type:'text/csv'});
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = '初みくじわんこ_記録_'+dayKey(Date.now())+'.csv';
+  document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+});
+
+/* ---- 番号の確認 ---- */
+function askPass(cb){
+  var dlg = $('dlg');
+  $('dlgT').textContent = '設定画面の番号'; $('dlgP').textContent = 'スタッフ用の番号を入れてください。';
+  $('dlgIn').value = '';
+  $('dlgYes').onclick = function(){ var v=$('dlgIn').value; dlg.close(); if (v === String(S.settings.pass)) cb(); else alert('番号がちがいます。'); };
+  $('dlgNo').onclick = function(){ dlg.close(); };
+  if (dlg.showModal) dlg.showModal(); else { var v = prompt('設定画面の番号'); if (v === String(S.settings.pass)) cb(); }
+  setTimeout(function(){ $('dlgIn').focus(); }, 50);
+}
+$('dlgIn').addEventListener('keydown', function(e){ if (e.key==='Enter') $('dlgYes').click(); });
+
+/* ---- 設定 ---- */
+var draft = null;
+$('openSettings').addEventListener('click', function(){ askPass(function(){ draft = clone(S.settings); renderSettings(); show('settings'); }); });
+function renderSettings(){
+  $('cfInterval').value = draft.interval;
+  $('cfPass').value = draft.pass;
+  $('itemsEdit').innerHTML = draft.items.map(function(it, i){
+    return '<div class="itemcard"><h3>'+esc(it.kanji)+'　<span class="pct" data-pct="'+i+'"></span></h3>'+
+      '<div class="grid2">'+
+      '<label class="f">景品（日本語・空欄＝景品なし）<input type="text" data-i="'+i+'" data-f="prize" value="'+esc(it.prize)+'"></label>'+
+      '<label class="f">景品（英語）<input type="text" data-i="'+i+'" data-f="prizeEn" value="'+esc(it.prizeEn)+'"></label>'+
+      '<label class="f">ひとこと<input type="text" data-i="'+i+'" data-f="word" value="'+esc(it.word)+'"></label>'+
+      '<div class="grid2"><label class="f">重み（出やすさ）<input type="number" min="0" step="1" inputmode="decimal" data-i="'+i+'" data-f="weight" value="'+esc(it.weight)+'"></label>'+
+      '<label class="f">1日の上限<input type="number" min="0" step="1" inputmode="numeric" data-i="'+i+'" data-f="cap" value="'+esc(it.cap)+'" placeholder="なし"></label></div>'+
+      '</div></div>';
+  }).join('');
+  updatePct();
+}
+function updatePct(){
+  var sum = draft.items.reduce(function(a,it){ return a + (Number(it.weight)||0); }, 0);
+  $('wSum').textContent = sum;
+  $('wWarn').textContent = sum <= 0 ? '重みが全部0です。1つ以上に数を入れてください。' : '';
+  draft.items.forEach(function(it,i){
+    var el = document.querySelector('[data-pct="'+i+'"]');
+    var p = sum>0 ? (Number(it.weight)||0)/sum*100 : 0;
+    el.textContent = '出る割合 '+(Math.round(p*10)/10)+'%';
+  });
+}
+$('itemsEdit').addEventListener('input', function(e){
+  var t = e.target; if (!t.hasAttribute('data-f')) return;
+  var i = Number(t.getAttribute('data-i')), f = t.getAttribute('data-f');
+  draft.items[i][f] = t.value;
+  if (f==='weight') updatePct();
+});
+$('setBack').addEventListener('click', function(){ draft=null; show('home'); });
+$('setSave').addEventListener('click', function(){
+  var iv = parseInt($('cfInterval').value,10);
+  if (!(iv >= 1)){ alert('「何杯ごと」は1以上の数を入れてください。'); return; }
+  var ps = String($('cfPass').value||'').trim();
+  if (ps.length < 4){ alert('設定画面の番号は4けた以上にしてください。'); return; }
+  var sum = 0;
+  for (var i=0;i<draft.items.length;i++){
+    var it = draft.items[i];
+    var w = Number(String(it.weight).replace(/[^\d.]/g,''));
+    if (isNaN(w) || w < 0){ alert(it.kanji+'の重みが数字になっていません。'); return; }
+    it.weight = w; sum += w;
+    var c = String(it.cap==null?'':it.cap).replace(/[^\d]/g,'');
+    it.cap = c === '' ? '' : Number(c);
+    it.prize = String(it.prize||'').trim(); it.prizeEn = String(it.prizeEn||'').trim(); it.word = String(it.word||'').trim();
+  }
+  if (sum <= 0){ alert('重みが全部0です。'); return; }
+  draft.interval = iv; draft.pass = ps;
+  S.settings = draft; draft = null; save();
+  alert('保存しました。');
+  show('home');
+});
+$('wipeBtn').addEventListener('click', function(){
+  if (!confirm('席の状態と、おみくじの記録を全部消します。\n設定（中身・出やすさ）は残ります。\n\n本当に消しますか？')) return;
+  if (!confirm('消した記録は戻せません。もう一度確認します。消しますか？')) return;
+  var d = defaults(); S.seats = d.seats; S.log = []; save(); alert('消しました。'); show('home');
+});
+
+renderHome();
+// 日付が変わった時のため、1分ごとに一覧を描き直す
+setInterval(function(){ if ($('home').classList.contains('on')) renderHome(); }, 60000);
+})();
+</script>
+</body>
+</html>

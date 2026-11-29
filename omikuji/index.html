@@ -140,26 +140,16 @@ dialog input{width:100%; font-size:24px; padding:10px; border-radius:10px; borde
     <button class="btn ghost" data-go="home">← 席の一覧</button>
     <h1 id="seatTitle">1番</h1>
     <div class="sp"></div>
-    <button class="btn ghost" id="resetSeat">お客様交代（0に戻す）</button>
+    <button class="btn ghost" id="resetSeat">お客様交代（0回に戻す）</button>
   </header>
   <main>
-    <div class="seatview">
-      <div class="panel">
-        <h2>今の杯数を入れる</h2>
-        <div class="big"><span id="padVal">0</span><small> 杯</small></div>
-        <div class="pad" id="pad"></div>
-        <button class="btn gold" style="width:100%; margin-top:12px; font-size:20px; padding:16px" id="saveCups">この杯数にする</button>
-      </div>
-      <div class="panel">
-        <h2>この席のおみくじ</h2>
-        <div class="stat"><span>記録した杯数</span><b id="sCups">0杯</b></div>
-        <div class="stat"><span>引ける回数（合計）</span><b id="sEarned">0回</b></div>
-        <div class="stat"><span>もう引いた回数</span><b id="sUsed">0回</b></div>
-        <div class="stat" style="border:0"><span>あと引ける回数</span><b id="sLeft" style="color:var(--ok)">0回</b></div>
-        <button class="btn red drawbtn" id="drawBtn">おみくじを引く</button>
-        <p class="small" id="nextHint"></p>
-        <div id="seatHistory" class="small"></div>
-      </div>
+    <div class="panel" style="max-width:640px; margin:0 auto; text-align:center">
+      <h2>この席で引いた回数</h2>
+      <div style="font-size:96px; font-weight:900; color:var(--red); line-height:1.1"><span id="sUsed">0</span><small style="font-size:32px; color:var(--muted)"> 回</small></div>
+      <div id="sNext" style="font-size:28px; font-weight:800; margin-top:8px"></div>
+      <p class="small">お客様から「◯杯に届いた」とお声がけがあったら、下のボタンで引きます。</p>
+      <button class="btn red drawbtn" id="drawBtn">おみくじを引く</button>
+      <div id="seatHistory" class="small" style="margin-top:14px; font-size:16px"></div>
     </div>
   </main>
 </section>
@@ -180,8 +170,7 @@ dialog input{width:100%; font-size:24px; padding:10px; border-radius:10px; borde
       <div class="meta" id="rMeta"></div>
     </div>
     <div class="row">
-      <button class="btn gold" id="againBtn" style="font-size:20px; padding:16px 26px">もう1回引く</button>
-      <button class="btn" id="backSeatBtn" style="font-size:20px; padding:16px 26px">席にもどる</button>
+      <button class="btn gold" id="backSeatBtn" style="font-size:22px; padding:18px 34px">席の一覧にもどる</button>
     </div>
   </div>
 </section>
@@ -205,7 +194,7 @@ dialog input{width:100%; font-size:24px; padding:10px; border-radius:10px; borde
     </div>
     <div class="panel" style="margin-top:16px">
       <h2>最近の記録（新しい順・最大50件）</h2>
-      <table><thead><tr><th>時刻</th><th>席</th><th class="num">杯数</th><th>結果</th></tr></thead><tbody id="logBody"></tbody></table>
+      <table><thead><tr><th>時刻</th><th>席</th><th class="num">何杯の回</th><th>結果</th></tr></thead><tbody id="logBody"></tbody></table>
     </div>
   </main>
 </section>
@@ -284,8 +273,7 @@ function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function itemByKey(k){ for (var i=0;i<S.settings.items.length;i++) if (S.settings.items[i].key===k) return S.settings.items[i]; return null; }
 
-function earned(seat){ return Math.floor((seat.cups||0) / S.settings.interval); }
-function left(seat){ return Math.max(0, earned(seat) - (seat.used||0)); }
+function nextAt(seat){ return ((seat.used||0) + 1) * S.settings.interval; }
 
 function show(id){
   var list = document.querySelectorAll('.screen');
@@ -304,64 +292,34 @@ function renderHome(){
   $('today').textContent = (now.getMonth()+1)+'月'+now.getDate()+'日';
   var h = '';
   for (var i=1;i<=SEAT_COUNT;i++){
-    var s = S.seats[i], l = left(s);
-    h += '<button class="seat'+(l>0?' has':'')+'" data-seat="'+i+'"><div class="no">'+i+'<small> 番</small></div>'+
-         '<div class="cups">'+(s.cups||0)+'杯・'+(s.used||0)+'回引いた</div>'+
-         '<div class="left">'+(l>0?'あと'+l+'回引けます':'&nbsp;')+'</div></button>';
+    var s = S.seats[i], u = s.used||0;
+    h += '<button class="seat'+(u>0?' has':'')+'" data-seat="'+i+'"><div class="no">'+i+'<small> 番</small></div>'+
+         '<div class="cups">'+u+'回引いた</div>'+
+         '<div class="left">次は '+nextAt(s)+'杯</div></button>';
   }
   $('seats').innerHTML = h;
-  $('ruleHint').textContent = S.settings.interval+'杯ごとに1回引けます。席を押して、今の杯数を入れてください。お客様が入れかわったら、席の画面の「お客様交代」で0に戻します。';
+  $('ruleHint').textContent = S.settings.interval+'杯ごとに引けます。「◯杯に届いた」とお声がけがあったら、その席を押して引きます。お客様が入れかわったら、席の画面の「お客様交代」で0回に戻します。';
 }
 $('seats').addEventListener('click', function(e){
   var b = e.target.closest('[data-seat]'); if (b) openSeat(Number(b.getAttribute('data-seat')));
 });
 
 /* ---- 席の画面 ---- */
-var cur = 1, padStr = '';
-function openSeat(n){ cur = n; padStr = ''; renderSeat(); show('seat'); }
+var cur = 1;
+function openSeat(n){ cur = n; renderSeat(); show('seat'); }
 function renderSeat(){
   var s = S.seats[cur];
   $('seatTitle').textContent = cur+'番の席';
-  $('padVal').textContent = padStr === '' ? (s.cups||0) : padStr;
-  $('padVal').style.color = padStr === '' ? 'var(--muted)' : 'var(--ink)';
-  $('sCups').textContent = (s.cups||0)+'杯';
-  $('sEarned').textContent = earned(s)+'回';
-  $('sUsed').textContent = (s.used||0)+'回';
-  var l = left(s);
-  $('sLeft').textContent = l+'回';
-  $('drawBtn').disabled = l <= 0;
-  var nextAt = (earned(s)+1) * S.settings.interval;
-  $('nextHint').textContent = '次に引けるのは '+nextAt+'杯 から（'+S.settings.interval+'杯ごと）';
+  $('sUsed').textContent = s.used||0;
+  $('sNext').textContent = '次は '+nextAt(s)+'杯 に届いたら引けます';
+  $('drawBtn').textContent = nextAt(s)+'杯に届いたので引く';
   var mine = S.log.filter(function(r){ return r.seat===cur && r.t >= s.since; });
-  $('seatHistory').innerHTML = mine.length ? 'この方の結果：'+mine.map(function(r){ var it=itemByKey(r.key); return esc(r.kanji || (it&&it.kanji)); }).join('・') : '';
+  $('seatHistory').innerHTML = mine.length ? 'この方の結果：'+mine.map(function(r){ return esc(r.kanji); }).join('　') : '';
 }
-(function buildPad(){
-  var keys = ['1','2','3','4','5','6','7','8','9','消す','0','⌫'], h='';
-  keys.forEach(function(k){ h += '<button data-k="'+k+'">'+k+'</button>'; });
-  $('pad').innerHTML = h;
-})();
-$('pad').addEventListener('click', function(e){
-  var b = e.target.closest('[data-k]'); if (!b) return;
-  var k = b.getAttribute('data-k');
-  if (k==='消す') padStr = '';
-  else if (k==='⌫') padStr = padStr.slice(0,-1);
-  else if (padStr.length < 4) padStr = (padStr==='0'?'':padStr) + k;
-  renderSeat();
-});
-$('saveCups').addEventListener('click', function(){
-  if (padStr === '') return;
-  var v = parseInt(padStr,10); if (isNaN(v) || v < 0) return;
-  var s = S.seats[cur];
-  if (v < (s.used||0) * S.settings.interval){
-    var ok = confirm('この席はもう '+s.used+'回 引いています（'+(s.used*S.settings.interval)+'杯分）。\n'+v+'杯にしても、引いた回数は減りません。よろしいですか？');
-    if (!ok) return;
-  }
-  s.cups = v; padStr=''; save(); renderSeat();
-});
 $('resetSeat').addEventListener('click', function(){
   var s = S.seats[cur];
-  if (!confirm(cur+'番の席を0杯・0回に戻します。\n（新しいお客様が座った時に押してください）\n\nよろしいですか？')) return;
-  S.seats[cur] = {cups:0, used:0, since:Date.now()}; padStr=''; save(); renderSeat();
+  if (!confirm(cur+'番の席を0回に戻します。\n（新しいお客様が座った時に押してください）\n\nよろしいですか？')) return;
+  S.seats[cur] = {cups:0, used:0, since:Date.now()}; save(); renderSeat();
 });
 
 /* ---- 抽選 ---- */
@@ -391,11 +349,12 @@ function pick(){
 var busy = false;
 function doDraw(){
   var s = S.seats[cur];
-  if (busy || left(s) <= 0) return;
+  if (busy) return;
   busy = true;
   var it = pick();
-  s.used = (s.used||0) + 1;
-  S.log.push({t:Date.now(), seat:cur, cups:s.cups||0, key:it.key, kanji:it.kanji, prize:it.prize||''});
+  var at = nextAt(s);
+  s.used = (s.used||0) + 1; s.cups = at;
+  S.log.push({t:Date.now(), seat:cur, cups:at, key:it.key, kanji:it.kanji, prize:it.prize||''});
   save(); // 先に保存（途中で閉じても回数は戻らない）
 
   $('result').classList.remove('on');
@@ -413,17 +372,13 @@ function doDraw(){
     $('rWord').textContent = it.word || '';
     if (it.prize){ $('rPrize').style.display=''; $('rPrize').innerHTML = esc(it.prize) + (it.prizeEn?'<span class="en">'+esc(it.prizeEn)+'</span>':''); }
     else { $('rPrize').style.display='none'; }
-    var l = left(s);
-    $('rMeta').textContent = cur+'番の席・'+(s.cups||0)+'杯・'+hm(Date.now());
-    $('againBtn').style.display = l>0 ? '' : 'none';
-    $('againBtn').textContent = 'もう1回引く（あと'+l+'回）';
+    $('rMeta').textContent = cur+'番の席・'+s.used+'回目・'+hm(Date.now());
     $('result').classList.add('on');
     busy = false;
   }, 1800);
 }
 $('drawBtn').addEventListener('click', doDraw);
-$('againBtn').addEventListener('click', doDraw);
-$('backSeatBtn').addEventListener('click', function(){ renderSeat(); show('seat'); });
+$('backSeatBtn').addEventListener('click', function(){ show('home'); });
 
 /* ---- 集計 ---- */
 var statDay = null;

@@ -295,6 +295,19 @@ const DATA = {
     back:"← 言語を選ぶ"}
 };
 
+// 12/1 口コミの案内（特典とは別・中身の指定なし・全員に同じ）
+const REV_G = "https://search.google.com/local/writereview?placeid=ChIJSG421fKNGGARsmjFynkRsJE";
+const REV_TA = "https://www.tripadvisor.com/UserReviewEdit-g14133667-d25244851-Kaiten_Wankosoba_Kurukuruwanko-Kabukicho_Shinjuku_Tokyo_Tokyo_Prefecture_Kanto.html";
+const REV = {
+  en:{t:"Share your thoughts (optional)", b:"If you like, please leave an honest review on Google or Tripadvisor — in any language.", n:"* Reviews are not connected to the perks above."},
+  zh:{t:"分享您的感想（自愿）", b:"如果您愿意，欢迎在Google或Tripadvisor留下真实的评价，任何语言都可以。", n:"※ 评价与上述优惠无关。"},
+  ko:{t:"후기 남기기 (선택)", b:"괜찮으시다면 Google 또는 Tripadvisor에 솔직한 후기를 남겨 주세요. 어떤 언어로든 괜찮습니다.", n:"※ 후기는 위의 혜택과 관계가 없습니다."},
+  fr:{t:"Votre avis (facultatif)", b:"Si vous le souhaitez, laissez un avis sincère sur Google ou Tripadvisor, dans la langue de votre choix.", n:"* Les avis ne sont pas liés aux avantages ci-dessus."},
+  es:{t:"Tu opinión (opcional)", b:"Si quieres, deja una reseña sincera en Google o Tripadvisor, en el idioma que prefieras.", n:"* Las reseñas no están relacionadas con las ventajas anteriores."},
+  de:{t:"Ihre Meinung (freiwillig)", b:"Wenn Sie möchten, hinterlassen Sie gerne eine ehrliche Bewertung auf Google oder Tripadvisor – in jeder Sprache.", n:"* Bewertungen haben nichts mit den oben genannten Vorteilen zu tun."},
+  ru:{t:"Ваш отзыв (по желанию)", b:"Если хотите, оставьте честный отзыв в Google или Tripadvisor — на любом языке.", n:"* Отзывы не связаны с указанными выше бонусами."}
+};
+
 const ORDER = ["en","zh","ko","fr","es","de","ru"];
 
 function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
@@ -339,6 +352,15 @@ function show(code){
     <div class="qr-box">
       <img src="${LINE_QR}" alt="LINE QR">
       <div class="qr-cap">${esc(d.qrcap)}</div>
+    </div>
+    <div class="section">
+      <h2>${esc(REV[code].t)}</h2>
+      <p>${esc(REV[code].b)}</p>
+      <div style="display:flex;gap:10px;margin:10px 0">
+        <a href="${REV_G}" target="_blank" rel="noopener" style="flex:1;text-align:center;padding:12px;border-radius:10px;background:#1A73E8;color:#fff;font-weight:bold;text-decoration:none">Google</a>
+        <a href="${REV_TA}" target="_blank" rel="noopener" style="flex:1;text-align:center;padding:12px;border-radius:10px;background:#00AA6C;color:#fff;font-weight:bold;text-decoration:none">Tripadvisor</a>
+      </div>
+      <div class="note">${esc(REV[code].n)}</div>
     </div>`;
   document.getElementById("select").style.display="none";
   document.getElementById("content").style.display="block";

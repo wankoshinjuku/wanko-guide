@@ -15,6 +15,7 @@ h1{font-size:21px;color:var(--o);margin:4px 0 10px}
 video{width:100%;border-radius:10px;background:#000;display:block}
 .big{font-size:40px;font-weight:900;color:var(--o);text-align:center;margin:6px 0}
 .hide{display:none!important}
+.rev{display:flex;gap:10px}.rev a{flex:1;margin-top:8px;font-size:16px}
 </style></head><body>
 <button class="lang" id="lang">English</button>
 <h1 data-t="title"></h1>
@@ -29,6 +30,13 @@ video{width:100%;border-radius:10px;background:#000;display:block}
   <p class="small" id="howto" data-t="howto"></p>
   <p class="small" id="exp"></p>
 </div>
+<div class="card hide" id="revc">
+  <p class="small" data-t="review"></p>
+  <div class="rev">
+    <a class="btn" style="background:#1A73E8" href="https://search.google.com/local/writereview?placeid=ChIJSG421fKNGGARsmjFynkRsJE" target="_blank" rel="noopener">Google</a>
+    <a class="btn" style="background:#00AA6C" href="https://www.tripadvisor.com/UserReviewEdit-g14133667-d25244851-Kaiten_Wankosoba_Kurukuruwanko-Kabukicho_Shinjuku_Tokyo_Tokyo_Prefecture_Kanto.html" target="_blank" rel="noopener">Tripadvisor</a>
+  </div>
+</div>
 <div class="card">
   <p class="small" data-t="follow"></p>
   <a class="btn sub" href="https://www.instagram.com/kurukuruwnk/" target="_blank">Instagram @kurukuruwnk</a>
@@ -38,11 +46,11 @@ const T={
  ja:{title:'🎬 挑戦動画',wait:'仕上げています…（1〜2分）。この画面のままお待ちください。',load:'動画を読み込んでいます…',bowls:c=>c.length?c.join(' / ')+'杯':'ナイスチャレンジ',
   save:'動画を保存する',howto:'iPhoneは「保存する」→「ビデオを保存」で写真に入ります。',until:d=>d+' まで見られます。お早めに保存してください。',
   gone:'この動画の見られる期間は終わりました。',expired:'この動画の見られる期間は終わりました。',error:'うまく仕上がりませんでした。スタッフにお知らせください。',off:'くるくるわんこで撮った動画・写真ではないようです。お店で撮った動画・写真を送り直してください。分からない時はスタッフへ。',
-  net:'つながりませんでした。電波の良い所で、もう一度開いてください。',follow:'挑戦ありがとうございました。お店のInstagramもぜひフォローしてください。'},
+  net:'つながりませんでした。電波の良い所で、もう一度開いてください。',follow:'挑戦ありがとうございました。お店のInstagramもぜひフォローしてください。',review:'よろしければ後で、口コミで感想を聞かせてください。'},
  en:{title:'🎬 Your Challenge Video',wait:'Making your video… (1–2 min). Please keep this page open.',load:'Loading your video…',bowls:c=>c.length?c.join(' / ')+' bowls':'Nice challenge',
   save:'Save the video',howto:'On iPhone: tap "Save the video" → "Save Video" to add it to Photos.',until:d=>'Available until '+d+'. Please save it soon.',
   gone:'This video is no longer available.',expired:'This video is no longer available.',error:'Something went wrong. Please tell our staff.',off:'This does not look like a video or photo taken at Kurukuru Wanko. Please send one taken in our shop. Ask our staff if you need help.',
-  net:'Could not connect. Please open this page again where the signal is good.',follow:'Thank you for taking the challenge! Follow us on Instagram.'}
+  net:'Could not connect. Please open this page again where the signal is good.',follow:'Thank you for taking the challenge! Follow us on Instagram.',review:'If you like, we would love to hear your thoughts in a review later.'}
 };
 const API='https://script.google.com/macros/s/AKfycbyQJEuY3oQ2UxEJKqzsF9oEIwB4opo9V1CQkZiPvlbjYgiycU8NaqRQ1JSFghf_JWCs7A/exec';
 const $=id=>document.getElementById(id);
@@ -55,7 +63,7 @@ async function api(q){const r=await fetch(API,{method:'POST',body:JSON.stringify
 function cl(c){return Array.isArray(c)?c:(c===null||c===undefined?[]:[c]);}
 function fmt(iso){const d=new Date(iso);return d.toLocaleString(L==='ja'?'ja-JP':'en-US',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});}
 function show(s){
-  if(s.status==='done'&&blob){$('box').classList.add('hide');$('done').classList.remove('hide');$('cups').textContent=T[L].bowls(cl(s.cups));$('exp').textContent=T[L].until(fmt(s.expires));}
+  if(s.status==='done'&&blob){$('box').classList.add('hide');$('done').classList.remove('hide');$('cups').textContent=T[L].bowls(cl(s.cups));$('exp').textContent=T[L].until(fmt(s.expires));$('revc').classList.remove('hide');}
 }
 async function run(){
   paint();

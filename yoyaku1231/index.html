@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12月31日のご予約｜くるくるわんこ</title>
+<style>
+  :root { --main:#c0392b; --ink:#222; --mute:#666; --line:#ddd; --bg:#fffaf5; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; color:var(--ink); background:var(--bg); font-size:16px; line-height:1.6; }
+  .wrap { max-width:560px; margin:0 auto; padding:16px 16px 48px; }
+  h1 { font-size:21px; margin:8px 0 4px; }
+  .sub { color:var(--mute); font-size:13px; margin:0 0 12px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; margin:12px 0; }
+  .card h2 { font-size:16px; margin:0 0 8px; }
+  label { display:block; font-weight:600; font-size:14px; margin:10px 0 4px; }
+  .req { color:var(--main); font-size:12px; margin-left:4px; }
+  input[type=text], input[type=email], input[type=tel], select, textarea { width:100%; font-size:16px; padding:10px; border:1px solid #bbb; border-radius:8px; background:#fff; }
+  textarea { min-height:60px; }
+  .times { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; }
+  .times button { padding:8px 2px; border:1px solid #bbb; border-radius:8px; background:#fff; font-size:15px; line-height:1.3; }
+  .times button small { display:block; font-size:11px; color:var(--mute); }
+  .times button.on { background:var(--main); color:#fff; border-color:var(--main); }
+  .times button.on small { color:#fff; }
+  .times button:disabled { background:#eee; color:#aaa; }
+  .price { font-size:22px; font-weight:700; color:var(--main); margin-top:8px; }
+  .note { font-size:13px; color:var(--mute); }
+  .policy { white-space:pre-wrap; font-size:13px; background:#f7f7f7; border-radius:8px; padding:10px; }
+  .agree { display:flex; gap:8px; align-items:flex-start; font-weight:600; }
+  .agree input { width:22px; height:22px; margin-top:2px; }
+  .btn { display:block; width:100%; padding:14px; font-size:17px; font-weight:700; color:#fff; background:var(--main); border:0; border-radius:10px; margin-top:12px; text-align:center; text-decoration:none; }
+  .btn:disabled { background:#aaa; }
+  .err { color:#b00020; background:#fdecea; border-radius:8px; padding:10px; white-space:pre-wrap; display:none; }
+  .ok { background:#e8f5e9; border:1px solid #a5d6a7; }
+  .test { background:#fff3cd; border:1px solid #ffe08a; border-radius:8px; padding:8px; font-size:13px; }
+  .loading { color:var(--mute); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>12月31日（木）のご予約</h1>
+  <p class="sub">日本初の回転わんこそば くるくるわんこ（新宿・歌舞伎町）</p>
+  <div id="testbar" class="test" style="display:none">試験中のページです。お申し込みは本物にはなりません。</div>
+  <div class="card">
+    12月31日は特別営業で、最終ご案内は22:30です。大変な混雑が予想されるため、この日はネットでご予約を承ります。<br>
+    <span class="note">料金：40分食べ放題 1名様 <span id="p1">3,800円</span>（税込）。お申し込みのあと、すぐにお支払い（クレジットカードなど）へ進みます。</span><br>
+    <span class="note"><b>当店の無料チケット・割引チケット（店頭やLINE・SNSなどでお配りしているもの）は、ネット予約ではご利用いただけません。お使いになりたい方は、お支払いの前に、お店にお電話ください（03-6265-9881）。お支払いの後は、チケットの対応はできません。</b></span>
+  </div>
+
+  <div id="cancelNote" class="err" style="display:none">お支払いは完了していません。お支払いの期限までに、メールのリンクからもう一度お手続きいただくか、もう一度お申し込みください。</div>
+  <div id="formArea">
+    <div class="card">
+      <h2>1. 人数</h2>
+      <select id="people"></select>
+      <div class="price" id="price"></div>
+    </div>
+
+    <div class="card">
+      <h2>2. 開始の時間</h2>
+      <div class="note">ボタンの下の数字は、その時間の残りの人数です。</div>
+      <div id="loading" class="loading">空きを読み込んでいます…</div>
+      <div class="times" id="times"></div>
+    </div>
+
+    <div class="card">
+      <h2>3. お客様の情報</h2>
+      <label>お名前<span class="req">必須</span></label><input type="text" id="name" autocomplete="name">
+      <label>メールアドレス<span class="req">必須</span></label><input type="email" id="email" autocomplete="email">
+      <div class="note">確定のメールと領収書をお送りします。</div>
+      <label>電話番号<span class="req">必須</span></label><input type="tel" id="tel" autocomplete="tel">
+      <label>領収書の宛名（任意）</label><input type="text" id="receiptName" placeholder="空欄ならお名前">
+      <label>ご要望（任意）</label><textarea id="note"></textarea>
+    </div>
+
+    <div class="card">
+      <h2>4. キャンセルの決まり</h2>
+      <div class="policy" id="policy"></div>
+      <label class="agree"><input type="checkbox" id="agree"> キャンセルの決まりに同意します</label>
+      <div class="note"><a id="legal" href="#" target="_blank">特定商取引法に基づく表記</a>・<a id="privacy" href="#" target="_blank">個人情報の取り扱い</a></div>
+    </div>
+
+    <div id="err" class="err"></div>
+    <button class="btn" id="send" disabled>お支払いへ進む</button>
+  </div>
+
+  <div id="doneArea" class="card ok" style="display:none"></div>
+</div>
+<script>
+function $(id) { return document.getElementById(id); }
+function yen(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '円'; }
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+var D = null, hm = '', reqKey = 'n' + Date.now() + Math.random().toString(36).slice(2, 8);
+
+var API = 'https://script.google.com/macros/s/AKfycbyA7eH5k6WW77d-IFsWkFS7I9vc8J1Uu98Mq8KQT6UNS1l_RhHwkRA98K6W2hjXsnPq/exec';
+function getJ(q) { return fetch(API + q, { credentials: 'omit', cache: 'no-store' }).then(function (r) { return r.json(); }); }
+function load() {
+  var q = new URLSearchParams(location.search);
+  if (q.get('paid')) return paidView(q.get('paid'));
+  if (q.get('c') === '1') { $('cancelNote').style.display = 'block'; }
+  getJ('?api=nenInit').then(init).catch(function () {
+    $('loading').textContent = '読み込めませんでした。少し待ってから、ページを開き直してください。';
+  });
+}
+function paidView(id) {
+  $('formArea').style.display = 'none';
+  var a = $('doneArea'); a.style.display = 'block'; a.textContent = 'お支払いを確かめています…';
+  getJ('?api=nenPaid&id=' + encodeURIComponent(id)).then(function (r) {
+    a.innerHTML = (r && r.st === 'ok' ? '<b>お支払いを確認しました。ご予約が確定しました。</b><br>確定のメールと領収書をお送りしています。'
+      : 'お支払いのお手続きありがとうございます。確認でき次第（10分ほどで）、ご予約確定のメールをお送りします。') +
+      '<div class="note" style="margin-top:8px">申込ID：' + esc(id) + '</div>';
+  }).catch(function () {
+    a.innerHTML = 'お支払いのお手続きありがとうございます。確認でき次第（10分ほどで）、ご予約確定のメールをお送りします。<div class="note" style="margin-top:8px">申込ID：' + esc(id) + '</div>';
+  });
+}
+function init(d) {
+  D = d; $('loading').style.display = 'none';
+  if (d.testMode) $('testbar').style.display = 'block';
+  $('p1').textContent = yen(d.price);
+  $('policy').textContent = d.policy;
+  $('legal').href = d.legalUrl; $('privacy').href = d.privacyUrl;
+  var sel = $('people'), cur = sel.value || '2'; sel.innerHTML = '';
+  for (var i = 1; i <= d.maxPeople; i++) sel.innerHTML += '<option value="' + i + '">' + i + '名</option>';
+  sel.value = cur; sel.onchange = draw; draw();
+}
+function draw() {
+  var n = Number($('people').value);
+  $('price').textContent = '合計 ' + yen(D.price * n) + '（税込）';
+  var box = $('times'); box.innerHTML = '';
+  var any = false;
+  Object.keys(D.free).sort(function (a, b) { return a.length - b.length || (a < b ? -1 : 1); }).forEach(function (t) {
+    var left = D.free[t], b = document.createElement('button');
+    b.type = 'button'; b.innerHTML = esc(t) + '<small>' + (left > 0 ? '残り' + left + '名' : '満席') + '</small>';
+    b.disabled = left < n;
+    if (!b.disabled) any = true;
+    if (t === hm) { if (b.disabled) hm = ''; else b.classList.add('on'); }
+    b.onclick = function () { hm = t; draw(); };
+    box.appendChild(b);
+  });
+  if (!any) $('loading').style.display = 'block', $('loading').textContent = 'この人数で入れる時間がありません。人数を減らすか、2回に分けてお申し込みください。';
+  else $('loading').style.display = 'none';
+  $('send').disabled = !hm;
+}
+$('send').onclick = function () {
+  $('err').style.display = 'none';
+  var f = { reqKey: reqKey, hm: hm, people: $('people').value, name: $('name').value, email: $('email').value, tel: $('tel').value,
+    receiptName: $('receiptName').value, note: $('note').value, agree: $('agree').checked };
+  $('send').disabled = true; $('send').textContent = '受け付けています…';
+  fetch(API, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ api: 'nenSubmit', form: f }) }).then(function (r) { return r.json(); }).then(done).catch(function () {
+    showErr(['うまく送れませんでした。少し待ってからもう一度お試しください。（同じ内容で2回送っても、二重のお申し込みにはなりません）']);
+  });
+};
+function showErr(a) {
+  var e = $('err'); e.textContent = a.join('\n'); e.style.display = 'block';
+  $('send').disabled = !hm; $('send').textContent = 'お支払いへ進む';
+  e.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function done(r) {
+  if (!r.ok) {
+    if (r.free) { D.free = r.free; hm = ''; draw(); }
+    showErr(r.errors || ['受け付けられませんでした。']); return;
+  }
+  $('formArea').style.display = 'none';
+  var a = $('doneArea'); a.style.display = 'block';
+  a.innerHTML = '<b>まだご予約は確定していません。</b><br>' + esc(r.slot) + ' ' + esc(r.people) + '名様・' + esc(r.amount) + '（税込）<br>' +
+    '<b>' + esc(r.deadline) + 'まで</b>にお支払いください。お支払いを確認した時点で確定します（申込ID ' + esc(r.id) + '）。<br>' +
+    '<a class="btn" href="' + esc(r.url) + '">お支払いへ進む</a>' +
+    '<div class="note" style="margin-top:8px">同じリンクを、ご入力のメールアドレスにもお送りしました。</div>';
+  a.scrollIntoView({ behavior: 'smooth' });
+}
+load();
+</script>
+</body>
+</html>

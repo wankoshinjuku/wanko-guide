@@ -57,7 +57,7 @@
 
     <div class="card">
       <h2>2. 開始の時間</h2>
-      <div class="note">ボタンの下の数字は、その時間の残りの人数です。</div>
+      <div class="note">選んだ人数で、ご案内できる時間だけを表示しています。</div>
       <div id="loading" class="loading">空きを読み込んでいます…</div>
       <div class="times" id="times"></div>
     </div>
@@ -128,11 +128,12 @@ function draw() {
   var box = $('times'); box.innerHTML = '';
   var any = false;
   Object.keys(D.free).sort(function (a, b) { return a.length - b.length || (a < b ? -1 : 1); }).forEach(function (t) {
-    var left = D.free[t], b = document.createElement('button');
-    b.type = 'button'; b.innerHTML = esc(t) + '<small>' + (left > 0 ? '残り' + left + '名' : '満席') + '</small>';
-    b.disabled = left < n;
-    if (!b.disabled) any = true;
-    if (t === hm) { if (b.disabled) hm = ''; else b.classList.add('on'); }
+    var left = D.free[t];
+    if (left < n) { if (t === hm) hm = ''; return; }   // この人数で入れない時間は出さない（残りの人数も出さない）
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = t;
+    any = true;
+    if (t === hm) b.classList.add('on');
     b.onclick = function () { hm = t; draw(); };
     box.appendChild(b);
   });
@@ -158,6 +159,7 @@ function showErr(a) {
 function done(r) {
   if (!r.ok) {
     if (r.free) { D.free = r.free; hm = ''; draw(); }
+    if (r.full) r.errors = ['申し訳ありません。その時間は、この人数ではご案内できなくなりました。ほかの時間を選んでください。'];
     showErr(r.errors || ['受け付けられませんでした。']); return;
   }
   $('formArea').style.display = 'none';
